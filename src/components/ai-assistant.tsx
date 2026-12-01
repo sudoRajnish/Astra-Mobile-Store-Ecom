@@ -19,9 +19,11 @@ export function AiAssistant() {
   const [messages, setMessages] = useState<Message[]>([{ role: "assistant", text: welcome }]);
   const [input, setInput] = useState("");
   const [loading, setLoading] = useState(false);
+  const [cooldown, setCooldown] = useState(false);
   const [error, setError] = useState("");
   const [products, setProducts] = useState<ChatProduct[]>([]);
   const endRef = useRef<HTMLDivElement>(null);
+  const lastMessageAtRef = useRef(0);
   useEffect(() => { endRef.current?.scrollIntoView({ behavior: "smooth" }); }, [messages, loading, products]);
 
   function closeChat() {
@@ -32,7 +34,11 @@ export function AiAssistant() {
 
   async function sendMessage(value = input, retry = false) {
     const text = value.trim();
-    if (!text || loading) return;
+    const cooldownRemaining = 3_000 - (Date.now() - lastMessageAtRef.current);
+    if (!text || loading || cooldownRemaining > 0) return;
+    lastMessageAtRef.current = Date.now();
+    setCooldown(true);
+    window.setTimeout(() => setCooldown(false), 3_000);
     const next = retry && messages.at(-1)?.role === "user" ? messages : [...messages, { role: "user" as const, text }];
     setMessages(next); setInput(""); setLoading(true); setError(""); setProducts([]);
     try {
@@ -78,12 +84,12 @@ export function AiAssistant() {
       <header className="astra-ai-header"><span className="astra-ai-avatar"><Bot size={19}/></span><span className="astra-ai-heading"><strong>ASTRA AI</strong><small><i/> Your shopping assistant</small></span><button title="Clear conversation" aria-label="Clear conversation" onClick={reset}><Trash2 size={17}/></button><button title="Minimize chat" aria-label="Minimize chat" onClick={closeChat}><ChevronDown size={20}/></button></header>
       <div className="astra-ai-messages" aria-live="polite">{messages.map((message, index) => <div className={`astra-ai-message ${message.role}`} key={`${index}-${message.role}`}><span className="astra-ai-message-icon">{message.role === "assistant" ? <Bot size={15}/> : "You"}</span><p>{message.text}</p></div>)}
         {products.length > 0 && <div className="astra-ai-product-list">{products.map((product) => <a key={`${product.slug}-${product.ram}-${product.storage}-${product.color}`} className="astra-ai-product" href={`/products/${encodeURIComponent(product.slug)}`}><span><b>{product.brand} {product.name}</b><small>{[product.ram, product.storage, product.color].filter(Boolean).join(" / ")}</small></span><strong>INR {product.price.toLocaleString("en-IN")}</strong><small className={product.inStock ? "astra-ai-stock" : "astra-ai-out-stock"}>{product.inStock ? "In stock" : "Out of stock"}</small></a>)}</div>}
-        {messages.length === 1 && <div className="astra-ai-suggestions">{suggestions.map((suggestion) => <button key={suggestion} onClick={() => void sendMessage(suggestion)}>{suggestion}</button>)}</div>}
+        {messages.length === 1 && <div className="astra-ai-suggestions">{suggestions.map((suggestion) => <button key={suggestion} disabled={loading || cooldown} onClick={() => void sendMessage(suggestion)}>{suggestion}</button>)}</div>}
         {loading && <div className="astra-ai-typing"><LoaderCircle size={16}/> Finding the right answer…</div>}
         {error && <div className="astra-ai-error" role="alert"><span>{error}</span><button onClick={() => { const last = [...messages].reverse().find((item) => item.role === "user"); if (last) void sendMessage(last.text, true); }}>Retry</button></div>}
         <div ref={endRef}/>
       </div>
-      <form className="astra-ai-form" onSubmit={submit}><input aria-label="Message ASTRA AI" placeholder="Ask about phones, features, budget…" value={input} onChange={(event) => setInput(event.target.value)} maxLength={1000} disabled={loading}/><button aria-label="Send message" disabled={loading || !input.trim()}><Send size={17}/></button></form><div className="astra-ai-disclaimer">Recommendations use live store listings. AI can make mistakes.</div>
+      <form className="astra-ai-form" onSubmit={submit}><input aria-label="Message ASTRA AI" placeholder="Ask about phones, features, budget…" value={input} onChange={(event) => setInput(event.target.value)} maxLength={1000} disabled={loading}/><button aria-label="Send message" disabled={loading || cooldown || !input.trim()}><Send size={17}/></button></form><div className="astra-ai-disclaimer">Recommendations use live store listings. AI can make mistakes.</div>
     </section>}
     <button className={`astra-ai-launcher${open ? " active" : ""}`} aria-label={open ? "Close ASTRA AI" : "Chat with ASTRA AI"} onClick={() => open ? closeChat() : setOpen(true)}>{open ? <X size={23}/> : <><MessageCircle size={22}/><span>Ask ASTRA AI</span></>}</button>
   </div>, document.body);
