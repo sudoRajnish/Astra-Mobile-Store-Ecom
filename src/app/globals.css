@@ -220,3 +220,35 @@ body{background:#0a0e17;color:#f4f6fa;font-family:var(--font-inter),"Segoe UI",s
 @media(prefers-reduced-motion:reduce){.astra-ai-window,.astra-ai-window.closing{animation-duration:.01ms}.astra-ai-launcher,.astra-ai-product,.astra-ai-suggestions button,.astra-ai-form button{transition-duration:.01ms}}
 
 .account-identity-row{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;margin-bottom:20px}.account-identity-row .account-email{margin:0}.logout-control{display:inline-flex;flex-direction:column;align-items:flex-start;gap:6px}.logout-text-button{white-space:nowrap}.logout-text-button:disabled{cursor:wait;opacity:.7}.logout-error{margin:0;padding:6px 9px;font-size:10px}
+
+/* Keep the protected admin workspace legible over its light surfaces. */
+.admin-shell{
+  --paper:#f4f6fb;
+  --ink:#18233b;
+  --muted:#707b90;
+  --line:#e3e9f3;
+  --text-primary:#18233b;
+  --text-muted:#707b90;
+  --text-dim:#8a94a8;
+  --surface:#fff;
+  --surface-alt:#f0f3fb;
+  color:#18233b;
+  background:#f4f6fb;
+}
+.admin-shell h1,.admin-shell h2,.admin-shell h3,.admin-shell h4,
+.admin-shell th,.admin-shell td,.admin-shell label,.admin-shell p,
+.admin-shell strong,.admin-shell b,.admin-shell small,.admin-shell span{color:inherit}
+.admin-shell h1,.admin-shell h2,.admin-shell h3,.admin-shell h4{color:#18233b}
+.admin-shell input,.admin-shell select,.admin-shell textarea{background:#fff;color:#18233b;border-color:#d9e0ee}
+.admin-shell input::placeholder,.admin-shell textarea::placeholder{color:#8a94a8}
+.admin-shell table,.admin-shell a{color:#18233b}
+.admin-shell .admin-sidebar{background:#17254d;color:#e9ede7}
+.admin-shell .admin-sidebar nav a{color:#d3dbd3}
+.admin-shell .admin-sidebar .admin-brand>span:last-child>span{color:#a7b6aa}
+.admin-shell .admin-sidebar .admin-nav-label{color:#96a69b}
+.admin-shell .sidebar-bottom,.admin-shell .sidebar-bottom a{color:#c3ccc4}
+.admin-shell .admin-primary{color:#fff}
+.admin-shell .status-delivered,.admin-shell .status-confirmed{color:#3658c4}
+.admin-shell .status-pending,.admin-shell .status-processing{color:#92713b}
+.admin-shell .status-cancelled,.admin-shell .status-refunded{color:#9a5949}
+.admin-shell .form-error{background:#fff0ed;color:#9b3c2e}
