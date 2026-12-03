@@ -9,7 +9,8 @@
     "lint": "eslint",
     "typecheck": "tsc --noEmit",
     "seed": "node --env-file-if-exists=.env.local --import tsx scripts/seed.ts",
-    "admin:create": "node --env-file-if-exists=.env.local --import tsx scripts/create-admin.ts"
+    "admin:create": "node --env-file-if-exists=.env.local --import tsx scripts/create-admin.ts",
+    "fix:payment-index": "node scripts/fix-payment-index.mjs"
   },
   "dependencies": {
     "@google/genai": "^3.6.1",

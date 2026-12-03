@@ -91,6 +91,14 @@ export async function POST(request: Request) {
     } finally { await dbSession.endSession(); }
     return NextResponse.json({ order: { id: String(created!._id), orderNumber: created!.orderNumber, total: created!.total, status: created!.status }, ...(razorpayOrderId ? { payment: { providerOrderId: razorpayOrderId, keyId: process.env.RAZORPAY_KEY_ID, amount: Math.round(total * 100), currency: "INR" } } : {}) }, { status: 201 });
   } catch (error) {
+    if (typeof error === "object" && error !== null && "code" in error && error.code === 11000) {
+      const duplicate = error as { keyPattern?: Record<string, unknown>; keyValue?: Record<string, unknown> };
+      console.error("Order creation duplicate key conflict", {
+        keyPattern: duplicate.keyPattern,
+        keyValue: duplicate.keyValue,
+      });
+      return NextResponse.json({ error: "A payment transaction conflict prevented this order. Please retry checkout." }, { status: 409 });
+    }
     if (error instanceof Error && error.message === "STOCK_CHANGED") return NextResponse.json({ error: "Stock changed while you were checking out. Please review your bag." }, { status: 409 });
     if (error instanceof Error && error.message === "COUPON_CHANGED") return NextResponse.json({ error: "This coupon has just reached its usage limit." }, { status: 409 });
     if (error instanceof Error && error.message.includes("Transaction numbers are only allowed")) return NextResponse.json({ error: "The store database must support MongoDB transactions before checkout can be enabled." }, { status: 503 });

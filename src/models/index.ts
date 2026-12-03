@@ -95,7 +95,10 @@ const addressSchema = new Schema({ user: { type: Schema.Types.ObjectId, ref: "Us
 const roleSchema = new Schema({ key: { type: String, required: true, unique: true }, label: { type: String, required: true }, permissions: { type: [String], default: [] }, active: { type: Boolean, default: true } }, { timestamps: true });
 const permissionSchema = new Schema({ key: { type: String, required: true, unique: true }, label: { type: String, required: true }, module: { type: String, required: true } }, { timestamps: true });
 const paymentSchema = new Schema({ order: { type: Schema.Types.ObjectId, ref: "Order", required: true, index: true }, provider: { type: String, enum: ["razorpay", "cod"], required: true }, providerOrderId: String, transactionId: String, amount: { type: Number, required: true }, currency: { type: String, default: "INR" }, status: { type: String, enum: ["created", "authorized", "captured", "failed", "refunded"], default: "created" }, method: String, failureReason: String }, { timestamps: true });
-paymentSchema.index({ provider: 1, transactionId: 1 }, { unique: true, sparse: true });
+paymentSchema.index(
+  { provider: 1, transactionId: 1 },
+  { unique: true, partialFilterExpression: { transactionId: { $type: "string" } } },
+);
 const returnSchema = new Schema({ order: { type: Schema.Types.ObjectId, ref: "Order", required: true }, user: { type: Schema.Types.ObjectId, ref: "User", required: true }, reason: { type: String, required: true }, details: String, status: { type: String, enum: ["requested", "approved", "rejected", "received", "refunded"], default: "requested" }, adminNote: String }, { timestamps: true });
 returnSchema.index({ order: 1 }, { unique: true });
 const refundSchema = new Schema({ order: { type: Schema.Types.ObjectId, ref: "Order", required: true }, payment: { type: Schema.Types.ObjectId, ref: "Payment" }, amount: { type: Number, required: true }, providerRefundId: String, status: { type: String, enum: ["pending", "processed", "failed"], default: "pending" }, reason: String, processedBy: String }, { timestamps: true });
